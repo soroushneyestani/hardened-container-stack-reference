@@ -1,0 +1,7 @@
+# Build reproducibility
+
+The runtime build is designed for deterministic comparison on one Linux/amd64 environment. The build uses a Go base selected by digest, a fixed `SOURCE_DATE_EPOCH`, static compilation, `-trimpath`, and `-buildvcs=false`. Pinning the base and limiting the context reduce sources of variation. Docker engine, Buildx and the configured BuildKit frontend are part of the recorded environment.
+
+Run the [runtime verifier](SECURITY_TESTS.md) from a clean Git checkout. It compares two independent uncached BuildKit results for the same source and build settings. It checks matching image IDs, root filesystem layer hashes and exact file inventories, including executable SHA-256. It keeps the resolved tool and build information alongside the evidence. Generated attestations are disabled for these local comparison builds so that independently generated metadata does not distort the comparison.
+
+Compare source revision, platform, builder, and settings alongside the actual observations. A matching local image result supports reproducibility for the observed environment. Exported archive bytes, foreign architectures, other builders, build-time network inputs and independently produced attestations have different comparison boundaries. Release source checksums are separate from runtime image identity. The [release evidence guide](RELEASE_EVIDENCE.md) identifies the report that records the scope and outcome. [BuildKit reproducible build guidance](https://github.com/moby/buildkit/blob/master/docs/build-repro.md)
